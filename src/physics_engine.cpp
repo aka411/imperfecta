@@ -15,7 +15,7 @@ namespace imperfecta
 		m_spatialSystem(m_physicsWorld)
 	{
 
-		CollisionSystem::CollisionSystem();//Called to fill COLLISION_DISPATCH_TABLE
+		CollisionSystem::initializeCollisionDispatchTable();//Called to fill COLLISION_DISPATCH_TABLE
 	}
 
 	PhysicsWorld& PhysicsEngine::getPhysicsWorld()

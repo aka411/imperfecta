@@ -19,13 +19,14 @@ namespace imperfecta
 
 		static bool detectCollision(const Shape& shapeA, const Shape& shapeB, ContactManifold& contactManifold);
 
-		static void initializeCollisionDispatchTable();
+		
 
 	public:
 
 
 		CollisionSystem();
 
+		static void initializeCollisionDispatchTable();
 		static void detectCollision(const PhysicsWorld& physicsWorld, PhysicsBodyID* bodyIds, const size_t numOfBodies, std::vector<ContactManifold>& contactManifoldCache);
 
 

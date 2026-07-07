@@ -53,7 +53,7 @@ namespace imperfecta
 	CollisionSystem::CollisionSystem()
 	{
 
-		initializeCollisionDispatchTable();
+		//initializeCollisionDispatchTable();
 	}
 
 
