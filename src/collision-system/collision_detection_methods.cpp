@@ -119,6 +119,8 @@ namespace imperfecta
 
 
         contactManifold.contactPoints[0] = contactPoint;
+
+        return true;
     }
 
 
