@@ -94,11 +94,11 @@ namespace imperfecta
     {
 
         const float RADIUS_SQUARED_SUM = a.radius * a.radius + b.radius * b.radius;
-        const auto ba = a.center - b.center;
-        const float CENTER_TO_CENTER_DISTANCE_SQUARED = glm::abs(glm::dot(ba, ba));
+        const auto ab = b.center - a.center;
+        const float CENTER_TO_CENTER_DISTANCE_SQUARED = glm::abs(glm::dot(ab, ab));
 
 
-        if (CENTER_TO_CENTER_DISTANCE_SQUARED < RADIUS_SQUARED_SUM)
+        if (CENTER_TO_CENTER_DISTANCE_SQUARED > RADIUS_SQUARED_SUM)
         {
             return false;
         }
@@ -106,8 +106,8 @@ namespace imperfecta
 
 
 
-        const float PENETRATION_DEPTH = glm::sqrt(RADIUS_SQUARED_SUM) - glm::sqrt(CENTER_TO_CENTER_DISTANCE_SQUARED);
-        const auto normal = glm::normalize(ba);// b to a 
+        const float PENETRATION_DEPTH = ((a.radius+ b.radius) - glm::length(ab))/2.0f;
+        const auto normal = glm::normalize(ab);
 
         contactManifold.collisionNormal = { normal,0.0f };
         contactManifold.penetrationDepth = PENETRATION_DEPTH;
