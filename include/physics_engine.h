@@ -1,9 +1,7 @@
 #pragma once
 #include <physics_world.h>
 #include <spatial-system/spatial_system.h>
-#include <data-structures/ring_buffer.h>
 #include <collision-system/conatct_manifold.h>
-#include <data-structures/ring_buffer_single_threaded.h>
 #include <constraint-solver/jacobian.h>
 
 
