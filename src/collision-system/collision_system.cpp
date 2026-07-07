@@ -1,0 +1,127 @@
+#include <collision-system/collision_system.h>
+#include <physics_body.h>
+#include <collision-system/collision_detection_methods.h>
+#include <unordered_map>
+
+
+namespace imperfecta
+{
+
+	using CollisionFunc = bool (*)(const void*, const void*, ContactManifold&);
+
+
+	constexpr std::uint8_t NUM_OF_SHAPES = static_cast<std::uint8_t>(ShapeType::NUM_OF_SHAPES);
+	static CollisionFunc g_COLLISION_DISPATCH_TABLE[NUM_OF_SHAPES][NUM_OF_SHAPES];
+
+
+
+
+
+	template<typename T1, typename T2, bool(*func)(const T1&, const T2&, ContactManifold&)>
+	void registerCollisionFunction(const ShapeType s1, const ShapeType s2)
+	{
+
+	
+
+		auto Wrapper = [](const void* a, const void* b, ContactManifold& cm) -> bool
+			{
+
+				return func(*static_cast<const T1*>(a), *static_cast<const T2*>(b), cm);
+			};
+
+		const uint8_t shapeIndexA = static_cast<uint8_t>(s1);
+		const uint8_t shapeIndexB = static_cast<uint8_t>(s2);
+
+		g_COLLISION_DISPATCH_TABLE[shapeIndexA][shapeIndexB] = Wrapper;
+
+
+	}
+
+
+	void CollisionSystem::initializeCollisionDispatchTable()
+	{
+
+
+		registerCollisionFunction<AABB2D, AABB2D, isColliding>(ShapeType::AABB2D, ShapeType::AABB2D);
+	
+
+	}
+
+
+
+
+	CollisionSystem::CollisionSystem()
+	{
+
+		initializeCollisionDispatchTable();
+	}
+
+
+	bool CollisionSystem::detectCollision(const Shape& shapeA, const Shape& shapeB, ContactManifold& contactManifold)
+	{
+
+
+
+		const uint8_t shapeIndexA = static_cast<uint8_t>(shapeA.getShapeType());
+		const uint8_t shapeIndexB = static_cast<uint8_t>(shapeB.getShapeType());
+
+		return g_COLLISION_DISPATCH_TABLE[shapeIndexA][shapeIndexB](shapeA.getShape(), shapeB.getShape(), contactManifold);
+
+	}
+
+
+
+	void CollisionSystem::detectCollision(const PhysicsWorld& physicsWorld, PhysicsBodyID* bodyIds, const size_t numOfBodies, std::vector<ContactManifold>& contactManifoldCache)
+	{
+
+
+		assert(bodyIds != nullptr);
+		const PhysicsBodyID* bodieIds = bodyIds;
+
+
+
+		for (uint64_t i = 0; i < numOfBodies; ++i)
+		{
+
+			for (uint64_t j = i+1; j < numOfBodies; ++j)
+			{
+				const PhysicsBodyID idA = bodieIds[i];
+				const PhysicsBodyID idB = bodieIds[j];
+
+				const PhysicsBody& bodyA = physicsWorld.getPhysicsBody(idA);
+				const PhysicsBody& bodyB = physicsWorld.getPhysicsBody(idB);
+
+				
+				ContactManifold contactManifold;
+
+				//For debugging
+				contactManifold.physicsBodyIDA = idA;
+				contactManifold.physicsBodyIDB = idB;
+
+
+				// Narrow phase
+				if (detectCollision(bodyA.getShape(), bodyB.getShape(), contactManifold))
+				{
+
+					contactManifold.physicsBodyIDA = idA;
+					contactManifold.physicsBodyIDB = idB;
+					
+
+					contactManifoldCache.push_back(contactManifold);
+				}
+
+
+
+			}
+
+		}
+
+
+
+		
+	}
+
+
+
+
+}

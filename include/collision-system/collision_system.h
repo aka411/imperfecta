@@ -1,0 +1,38 @@
+#pragma once
+#include <vector>
+#include <collision-system/conatct_manifold.h>
+#include <physics_world.h>
+
+
+
+
+namespace imperfecta
+{
+
+
+
+	
+	class CollisionSystem
+	{
+
+	private:
+
+		static bool detectCollision(const Shape& shapeA, const Shape& shapeB, ContactManifold& contactManifold);
+
+		static void initializeCollisionDispatchTable();
+
+	public:
+
+
+		CollisionSystem();
+
+		static void detectCollision(const PhysicsWorld& physicsWorld, PhysicsBodyID* bodyIds, const size_t numOfBodies, std::vector<ContactManifold>& contactManifoldCache);
+
+
+
+	};
+
+
+
+
+}
