@@ -188,7 +188,7 @@ int main()
 
 
 
-		DrawText(TextFormat("Physics Update: %lld ms",long long( elapsedMicroseconds/1000.0f)), 10, 30, 20, RED);
+		DrawText(TextFormat("Physics Update: %lld ms", static_cast<long long>( elapsedMicroseconds/1000.0f)), 10, 30, 20, RED);
 		DrawText(TextFormat("Objects : %i", physicsWorld.getActiveBodies().size()), 10, 70, 20, RED);
 
 
