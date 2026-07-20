@@ -62,5 +62,5 @@ glm::glm
 )
 
 
-#enable_testing()
+enable_testing()
 add_subdirectory(tests)
