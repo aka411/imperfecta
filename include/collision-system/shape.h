@@ -25,8 +25,6 @@ namespace imperfecta
 			return m_shapeType;
 		}
 
-		virtual void* getShape() = 0;
-		virtual const void* getShape() const = 0;
 
 		virtual void update(const glm::vec3& position) = 0;
 	
@@ -54,15 +52,16 @@ namespace imperfecta
 		        m_aabb2d.min = min;
 		}
 
-		virtual void* getShape() override
+		AABB2D& getShape()
 		{
-			return &m_aabb2d;
+			return m_aabb2d;
 		}
 
-		virtual const void* getShape() const override
+		const AABB2D& getShape() const
 		{
-			return &m_aabb2d;
+			return m_aabb2d;
 		}
+
 
 		virtual void update(const glm::vec3& position) override
 		{

@@ -1,7 +1,7 @@
 #include <collision-system/collision_system.h>
-#include <physics_body.h>
+#include <collision-system/shape.h>
 #include <collision-system/collision_detection_methods.h>
-#include <unordered_map>
+
 
 
 namespace imperfecta
@@ -42,7 +42,7 @@ namespace imperfecta
 	{
 
 
-		registerCollisionFunction<AABB2D, AABB2D, isColliding>(ShapeType::AABB2D, ShapeType::AABB2D);
+		registerCollisionFunction<AABB2DShape, AABB2DShape, isColliding>(ShapeType::AABB2D, ShapeType::AABB2D);
 	
 
 	}
@@ -65,7 +65,7 @@ namespace imperfecta
 		const uint8_t shapeIndexA = static_cast<uint8_t>(shapeA.getShapeType());
 		const uint8_t shapeIndexB = static_cast<uint8_t>(shapeB.getShapeType());
 
-		return g_COLLISION_DISPATCH_TABLE[shapeIndexA][shapeIndexB](shapeA.getShape(), shapeB.getShape(), contactManifold);
+		return g_COLLISION_DISPATCH_TABLE[shapeIndexA][shapeIndexB](static_cast<const void*>(&shapeA), static_cast<const void*>(&shapeB), contactManifold);
 
 	}
 

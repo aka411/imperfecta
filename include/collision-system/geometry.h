@@ -1,6 +1,7 @@
 #pragma once
 #include <glm/ext/vector_float2.hpp>
 #include <glm/ext/vector_float3.hpp>
+#include <glm/ext/quaternion_float.hpp>
 
 namespace imperfecta
 {
@@ -10,7 +11,7 @@ namespace imperfecta
 		glm::vec2 min;
 		glm::vec2 max;
 
-		void update(const glm::vec2 position)
+		void update(const glm::vec2& position)
 		{
 			
 			const glm::vec2 diagonalVector = max - min;
@@ -25,7 +26,7 @@ namespace imperfecta
 		glm::vec2 center { 0.0f,0.0f };
 		float radius = 0.0f;
 
-		void update(const glm::vec2 position)
+		void update(const glm::vec2& position)
 		{
 			center = position;
 			
@@ -36,7 +37,25 @@ namespace imperfecta
 
 	struct OOBB2D
 	{
+		glm::vec2 center{ 0.0f,0.0f };
 
+		glm::quat orientation;
+
+		float width = 0.0f;
+		float height = 0.0f;
+
+
+		void update(const glm::vec2& position)
+		{
+			center = position;
+
+		}
+		void update(const glm::vec2& position, const glm::quat& inOrientation)
+		{
+			center = position;
+
+			orientation = inOrientation;
+		}
 
 	};
 
@@ -50,7 +69,7 @@ namespace imperfecta
 		glm::vec3 max{ 0.0f,0.0f,0.0f };//goes into negative z axsis
 
 
-		void update(const glm::vec3 position)
+		void update(const glm::vec3& position)
 		{
 		
 			const glm::vec3 diagonalVector = max - min;
@@ -72,7 +91,7 @@ namespace imperfecta
 		glm::vec3 center { 0.0f,0.0f,0.0f };
 		float radius = 0.0f;
 
-		void update(const glm::vec3 position)
+		void update(const glm::vec3& position)
 		{
 			center = position;
 
