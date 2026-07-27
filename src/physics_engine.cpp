@@ -105,7 +105,7 @@ namespace imperfecta
 			jacobianRow.jLinearB = -N;//  A ----> B
 			jacobianRow.jAngularB = -glm::cross(rB, N);
 
-		
+
 			jacobianRow.b = contactManifold.penetrationDepth * ( (0.2f) /(dt));
 
 
@@ -117,7 +117,7 @@ namespace imperfecta
 
 			//JM-1J^T
 			jacobianRow.effectiveInverseMass =
-				+linearA
+				+ linearA
 				+ linearB
 				+ glm::dot((jacobianRow.jAngularA * invIA), jacobianRow.jAngularA)
 				+ glm::dot((jacobianRow.jAngularB * invIB), jacobianRow.jAngularB)
