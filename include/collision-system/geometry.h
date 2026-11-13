@@ -79,10 +79,10 @@ namespace imperfecta
 	{
 		glm::vec2 center{ 0.0f,0.0f };
 
-		glm::quat orientation = glm::identity<glm::quat>();
+		glm::quat orientation{ glm::identity<glm::quat>() };
 
-		float width = 1.0f;
-		float height = 1.0f;
+		float width{ 1.0f };
+		float height{ 1.0f };
 
 		OOBB2D() = default;
 		OOBB2D(const glm::vec2& center, const glm::quat& inOrientation,const float width, const float height)
