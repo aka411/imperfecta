@@ -8,6 +8,9 @@ namespace imperfecta
 
 	class PhysicsWorld
 	{
+	private:
+
+		AABB2D m_worldAABB2D{};
 
 	private:
 
@@ -30,6 +33,11 @@ namespace imperfecta
 
 		std::vector<PhysicsBodyID>& getActiveBodies();
 		const std::vector<PhysicsBodyID>& getActiveBodies() const;
+
+		//World Settings
+		AABB2D getWorldAABB2D() const;
+		void setWorldAABB2D(const AABB2D& aabb2d);
+
 
 	};
 

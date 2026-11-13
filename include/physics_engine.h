@@ -25,7 +25,7 @@ namespace imperfecta
 
 		//per engine update resetable only
 		QuadTreeTraversalState m_quadTreeTraversalState;
-		std::vector<PhysicsBodyID> m_broadPhaseQueryCache;
+		std::vector<ContactPair> m_broadPhaseQueryPairCache;
 
 		//Per loop resetable
 		std::vector<ContactManifold> m_contactManifoldCache;
@@ -40,7 +40,7 @@ namespace imperfecta
 
 
 		//Helper methods
-		bool getBroadPhase(QuadTreeTraversalState& quadTreeTraversalState, std::vector<PhysicsBodyID>& cache);
+		bool getBroadPhase(QuadTreeTraversalState& quadTreeTraversalState, std::vector<ContactPair>& cache);
 
 
 		//Collision constraint creator

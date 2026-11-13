@@ -50,4 +50,15 @@ namespace imperfecta
 	{
 		return m_activeBodyIds;
 	}
+
+
+	AABB2D PhysicsWorld::getWorldAABB2D() const
+	{
+		return m_worldAABB2D;
+	}
+
+	void PhysicsWorld::setWorldAABB2D(const AABB2D& aabb2d)
+	{
+		m_worldAABB2D = aabb2d;
+	}
 }

@@ -21,7 +21,7 @@ namespace imperfecta
 		
 		void run();
 
-		bool getBodies(QuadTreeTraversalState& quadTreeTraversalState, std::vector<PhysicsBodyID>& cache);
+		bool getBodies(QuadTreeTraversalState& quadTreeTraversalState, std::vector<ContactPair>& cache);
 		void reset();
 
 

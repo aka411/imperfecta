@@ -1,7 +1,7 @@
-
+#pragma once
 #include <spatial-system/quad_tree_data_structures.h>
-#include <cstddef>
-
+#include <vector>
+#include <physics_body.h>
 
 namespace imperfecta
 {
@@ -9,21 +9,21 @@ namespace imperfecta
 
 	struct QuadTreeTraversalState
 	{
-
-
-		std::size_t toPopOutNext = 0;
-		NodeId nextNodeId = NULL_NODE_ID;
-
-
-		bool transversalDone = false;
+		std::vector<NodeId> m_currentNode;
+		bool isTraversalDone = false;
 
 		void reset()
 		{
-			toPopOutNext = 0;
-			nextNodeId = NULL_NODE_ID;
-			transversalDone = false;
+			m_currentNode.clear();
+			isTraversalDone = false;
 		}
+	};
 
+
+	struct ContactPair
+	{
+		PhysicsBodyID idA = INVALID_PHYSICS_BODY_ID;
+		PhysicsBodyID idB = INVALID_PHYSICS_BODY_ID;
 	};
 
 }
