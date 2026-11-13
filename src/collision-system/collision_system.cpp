@@ -76,7 +76,7 @@ namespace imperfecta
 	{
 
 
-		assert(contactPairs != nullptr);
+		assert(!(numOfBodies != 0 && contactPairs == nullptr));
 
 		for (size_t i = 0; i < numOfBodies; ++i)
 		{
