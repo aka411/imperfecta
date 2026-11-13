@@ -1,5 +1,5 @@
 #include <spatial-system/quad_tree.h>
-#include <iostream>
+
 
 
 namespace imperfecta
@@ -7,9 +7,9 @@ namespace imperfecta
 
 	bool QuadTree::isVectorInsideAABB2D(const AABB2D& AABB2D, const glm::vec2& vector)
 	{
-		if ((AABB2D.min.x < vector.x && vector.x < AABB2D.max.x))
+		if ((AABB2D.min.x <= vector.x && vector.x <= AABB2D.max.x))
 		{
-			if ((AABB2D.min.y < vector.y && vector.y < AABB2D.max.y))
+			if ((AABB2D.min.y <= vector.y && vector.y <= AABB2D.max.y))
 			{
 				return true;
 			}
@@ -18,21 +18,9 @@ namespace imperfecta
 		return false;
 	}
 
-	bool QuadTree::isInAABB2D(const AABB2D& parentAABB2D, const AABB2D& testAABB2D)
+	bool QuadTree::isAABB2DsIntersecting(const AABB2D& parentAABB2D, const AABB2D& testAABB2D)
 	{
-
-
-		if (isVectorInsideAABB2D(parentAABB2D, testAABB2D.min))
-		{
-			return true;
-		}
-		if (isVectorInsideAABB2D(parentAABB2D, testAABB2D.max))
-		{
-			return true;
-		}
-
-
-		return false;
+		return parentAABB2D.isIntersecting(testAABB2D);
 	}
 
 	bool QuadTree::isPerfectlyInsideOneOfQuadrant(const AABB2D& parentAABB2D, const AABB2D& testAABB2D)
@@ -40,7 +28,7 @@ namespace imperfecta
 		const glm::vec2 midPoint = (parentAABB2D.max + parentAABB2D.min) / 2.0f;
 
 
-	
+
 
 		const float X1 = testAABB2D.min.x;
 		const float X2 = testAABB2D.max.x;
@@ -72,6 +60,7 @@ namespace imperfecta
 		{
 			if (isVectorInsideAABB2D(parentAABB2D, testAABB2D.max))
 			{
+
 				return true;
 			}
 		}
@@ -88,7 +77,7 @@ namespace imperfecta
 
 
 
-	AABB2D QuadTree::getAABB2DForQuadrant(const Quadrant quadrant, const AABB2D parentAABB2D)
+	AABB2D QuadTree::getAABB2DForQuadrant(const Quadrant quadrant, const AABB2D& parentAABB2D)
 	{
 
 		const glm::vec2 min = parentAABB2D.min;
@@ -168,22 +157,43 @@ namespace imperfecta
 	}
 
 
-	void QuadTree::swapElements(const size_t a, const size_t b)
-	{
-		auto temp = m_elements[a];
-		m_elements[a] = m_elements[b];
-		m_elements[b] = temp;
 
+
+	NodeId QuadTree::getNextValidNodeToProcess(const NodeId nodeId, std::size_t& treeDepth) const
+	{
+
+
+		//gets next sibling or parents sibling if no more siblings
+		//BFS like
+
+		NodeId toProcessNodeId = nodeId;
+		while (toProcessNodeId != NULL_NODE_ID)
+		{
+			const auto& node = m_nodes[toProcessNodeId];
+
+			if (node.parentNodeId == NULL_NODE_ID)
+			{
+				return NULL_NODE_ID;
+			}
+
+
+			bool valid = false;
+			NodeId resultNodeId = getNextValidSibling(toProcessNodeId);
+			if (resultNodeId != NULL_NODE_ID)
+			{
+				return resultNodeId;
+			}
+
+
+			//we have no valid siblings repeat process by sending parent to process
+			toProcessNodeId = node.parentNodeId;
+			assert(treeDepth != 0);
+			--treeDepth;
+		}
+		return NULL_NODE_ID;
 	}
 
 
-	void QuadTree::swapElementsAABB2D(const size_t a, const size_t b)
-	{
-		auto temp = m_elementAABB2Ds[a];
-		m_elementAABB2Ds[a] = m_elementAABB2Ds[b];
-		m_elementAABB2Ds[b] = temp;
-
-	}
 
 
 	//Tree traversal
@@ -216,7 +226,7 @@ namespace imperfecta
 
 			if (children[i] != NULL_NODE_ID && valid)
 			{
-				resultNodeId =children[i];
+				resultNodeId = children[i];
 				return resultNodeId;
 			}
 			if (children[i] == currentChild)
@@ -232,52 +242,12 @@ namespace imperfecta
 
 
 
-
-
-
-	NodeId QuadTree::getNextValidNodeToProcess(const NodeId nodeId,std::size_t& treeDepth) const
-	{
-
-
-		//gets next sibling or parents sibling if no more siblings
-		//BFS like
-
-		NodeId toProcessNodeId = nodeId;
-		while (toProcessNodeId != NULL_NODE_ID)
-		{
-			const auto& node = m_nodes[toProcessNodeId];
-
-			if (node.parentNodeId == NULL_NODE_ID)
-			{
-				return NULL_NODE_ID;
-			}
-			
-
-			bool valid = false;
-			NodeId resultNodeId = getNextValidSibling(toProcessNodeId);
-			if (resultNodeId != NULL_NODE_ID)
-			{
-				return resultNodeId;
-			}
-
-			
-			//we have no valid siblings repeat process by sending parent to process
-			toProcessNodeId = node.parentNodeId;
-			assert(treeDepth != 0);
-			--treeDepth;
-		}
-		return NULL_NODE_ID;
-	}
-
-
-
-
 	NodeId QuadTree::getFirstValidChild(const NodeId nodeId) const
 	{
 		assert(nodeId != NULL_NODE_ID);
 
 		auto& node = m_nodes[nodeId];
-		for (int i = 0 ; i < 4 ; ++i)
+		for (int i = 0; i < 4; ++i)
 		{
 			if (node.children[i] != NULL_NODE_ID)
 			{
@@ -297,95 +267,25 @@ namespace imperfecta
 		{
 			return false;
 		}
-			const auto& node = m_nodes[nodeId];
+		const auto& node = m_nodes[nodeId];
 
-			for (int i = 0; i < 4; ++i)
+		for (int i = 0; i < 4; ++i)
+		{
+			if (node.children[i] != NULL_NODE_ID)
 			{
-				if (node.children[i] != NULL_NODE_ID)
-				{
-					return false;
-				}
+				return false;
 			}
-			return true;
+		}
+		return true;
 	};
 
 
-	NodeId QuadTree::goDownDFS(const NodeId nodeId) const
-	{
-		return getFirstValidChild(nodeId);
-
-	}
-
-	void QuadTree::setNextState(QuadTreeTraversalState& traversalState, const NodeId currentLeafNodeId) const
-	{
-		//if there is valid next siblings
 
 
 
 
-			NodeId toProcessNodeId = currentLeafNodeId;
-			while (toProcessNodeId != NULL_NODE_ID)
-			{
 
 
-		
-				const auto siblingId = getNextValidSibling(toProcessNodeId);
-				traversalState.toPopOutNext += m_nodes[toProcessNodeId].count;
-				if (siblingId != NULL_NODE_ID)
-				{
-					traversalState.nextNodeId = siblingId;
-					//traversalState.toPopOutNext += m_nodes[toProcessNodeId].count;
-					return;
-				}
-
-
-
-		
-				toProcessNodeId = m_nodes[toProcessNodeId].parentNodeId;
-
-			}
-
-
-
-			traversalState.nextNodeId = NULL_NODE_ID;
-			traversalState.transversalDone = true;
-			return;
-	}
-
-
-	NodeId QuadTree::doDFS(std::vector<PhysicsBodyID>& cache,const NodeId nodeId) const
-	{
-		assert(nodeId != NULL_NODE_ID);
-		NodeId nodeIdToProcess = nodeId;
-		while (!isLeafNode(nodeIdToProcess))
-		{
-			const Node& node = m_nodes[nodeIdToProcess];
-
-			if (node.count != 0)
-			{
-				for (size_t i = node.startIndex; i < node.startIndex + node.count; ++i)
-				{
-					cache.push_back(m_elements[i]);
-				}
-			}
-
-
-			nodeIdToProcess = goDownDFS(nodeIdToProcess);
-
-		}
-
-		//Leaf
-		const Node& leafNode = m_nodes[nodeIdToProcess];
-		if (leafNode.count != 0)
-		{
-			for (size_t i = leafNode.startIndex; i < leafNode.startIndex + leafNode.count; ++i)
-			{
-				cache.push_back(m_elements[i]);
-			}
-		}
-
-		return nodeIdToProcess;//leaf Node
-	}
 
 
 
@@ -432,7 +332,7 @@ namespace imperfecta
 
 
 
-		
+
 
 		Node rootNode{};
 		rootNode.aabb2d = m_rootAABB2D;
@@ -471,9 +371,9 @@ namespace imperfecta
 				{
 					//We need to select next valid
 					//----->select next if no next signal false means check parent, its a back track till valid
-		
 
-					nodeIdToPoccess = getNextValidNodeToProcess(CURRENT_NODE_ID,treeDepth);//return NULL_NODE_ID if no more remaining
+
+					nodeIdToPoccess = getNextValidNodeToProcess(CURRENT_NODE_ID, treeDepth);//return NULL_NODE_ID if no more remaining
 
 				}
 
@@ -507,13 +407,13 @@ namespace imperfecta
 
 			//store new data of parent
 			auto& currentNodeRef = m_nodes[CURRENT_NODE_ID];
-			
+
 			currentNodeRef.count = newCountForCurrentNode;
 			if (newCountForCurrentNode == 0)
 			{
 				currentNodeRef.startIndex = 0;
 			}
-		
+
 
 
 
@@ -548,7 +448,7 @@ namespace imperfecta
 							std::swap(m_elements[replacableIndex], m_elements[currentIndex]);//for element
 							std::swap(m_elementAABB2Ds[replacableIndex], m_elementAABB2Ds[currentIndex]);//for aabb
 
-							
+
 							++replacableIndex;
 							++newCount;
 						}
@@ -558,7 +458,7 @@ namespace imperfecta
 
 					}
 
-				
+
 					if (REMAINING_ELEMENT_COUNT < newCount)
 					{
 						assert(false && "Something went wrong");
@@ -593,15 +493,15 @@ namespace imperfecta
 				//Next to process
 				nodeIdToPoccess = getFirstValidChild(CURRENT_NODE_ID);
 				++treeDepth;
-		
-	
+
+
 			}
 			else
 			{
 
 
 				nodeIdToPoccess = getNextValidNodeToProcess(CURRENT_NODE_ID, treeDepth);//return NULL_NODE_ID if no more remaining
-				
+
 			}
 
 
@@ -622,69 +522,173 @@ namespace imperfecta
 
 	//Query
 
-	bool QuadTree::collectViaDFS(QuadTreeTraversalState& quadTreeTraversalState, std::vector<PhysicsBodyID>& cache) const
+	bool QuadTree::collectPairsViaDFS(QuadTreeTraversalState& quadTreeTraversalState, std::vector<ContactPair>& contactPairCache) const
 	{
+		contactPairCache.clear();
 
+		auto& traversalStack = quadTreeTraversalState.m_currentNode;
 
-
-		if (quadTreeTraversalState.transversalDone)
+		if (quadTreeTraversalState.isTraversalDone) [[unlikely]]
 		{
-			if (quadTreeTraversalState.toPopOutNext != 0)
+			return false;
+		}
+		if (traversalStack.empty()) [[unlikely]]
+		{
+			traversalStack.push_back(0);
+		}
+
+		const auto& topNode = m_nodes[traversalStack.back()];
+
+		//Self
+		for (size_t i = 0; i < topNode.count; ++i)
+		{
+			const auto indexA = topNode.startIndex + i;//Index to array that stores actual IDs;
+
+			for (size_t j = i + 1; j < topNode.count; ++j)
 			{
-				quadTreeTraversalState.toPopOutNext = 0;
+
+				const auto indexB = topNode.startIndex + j;
+
+				ContactPair contactPair;
+				contactPair.idA = m_elements[indexA];
+				contactPair.idB = m_elements[indexB];
+				//TODO : Need to add the aabb check 
+				contactPairCache.push_back(contactPair);
 			}
-			return false;
 		}
 
-		if (quadTreeTraversalState.nextNodeId == NULL_NODE_ID && quadTreeTraversalState.toPopOutNext != 0)
+
+		//Parent to Current pairs
+		if (!traversalStack.empty())
 		{
-			//clear cache
-			cache.clear();
-			quadTreeTraversalState.toPopOutNext = 0;
-			quadTreeTraversalState.transversalDone = true;
-			return false;
+			for (auto it = traversalStack.begin(); it != traversalStack.end() - 1; ++it)
+			{
+				const auto& nodeId = *it;//-1 to avoid self check
+				const auto& parentNode = m_nodes[nodeId];
+
+				for (size_t i = 0; i < parentNode.count; ++i)
+				{
+					const auto indexA = parentNode.startIndex + i;//Index to array that stores actual IDs;
+
+
+
+					for (size_t j = 0; j < topNode.count; ++j)
+					{
+
+						const auto indexB = topNode.startIndex + j;
+
+						ContactPair contactPair;
+						contactPair.idA = m_elements[indexA];
+						contactPair.idB = m_elements[indexB];
+						//TODO : Need to add the aabb check 
+						contactPairCache.push_back(contactPair);
+					}
+
+				}
+			}
+
+
+
 		}
 
-		//Initial condition
-		if (quadTreeTraversalState.nextNodeId == NULL_NODE_ID && quadTreeTraversalState.toPopOutNext == 0)
+
+
+
+
+		while (true)
 		{
-	
-	
-			//DO DFS 
-			NodeId nodeIdToProcess = doDFS(cache,0);
 
 
-			setNextState(quadTreeTraversalState, nodeIdToProcess);
-			validateIterator(quadTreeTraversalState, cache);
 
-			return true;
+			if (isLeafNode(traversalStack.back()))
+			{
+				while (true)
+				{
+					//Get sibling
+					const auto nextSibling = getNextValidSibling(traversalStack.back());
+					if (nextSibling == NULL_NODE_ID)
+					{
+						//Go to parent
+						traversalStack.pop_back();
+						//Check if  parent valid or stack empty
+						//If stack empty we have run out of siblings
+						if (traversalStack.empty())
+						{
+							quadTreeTraversalState.isTraversalDone = true;
+							return false;
+							break;
+						}
+						//continue;//check parents sibling
+					}
+					else
+					{
+						assert(!traversalStack.empty());
+						traversalStack.pop_back();
+						traversalStack.push_back(nextSibling);
+						break;//Go to check exit condition
+					}
+
+				}
+			}
+			else
+			{
+
+				//Go down one level
+				traversalStack.push_back(getFirstValidChild(traversalStack.back()));
+				//continue;//Go check exit condition
+
+			}
+
+
+			//Check exit conditions here
+			//Exit conditions -> Node with valid count , Stack empty
+			if (traversalStack.empty())
+			{
+				//assert(false);
+				quadTreeTraversalState.isTraversalDone = true;
+
+				return false;
+				break;
+			}
+			if (m_nodes[traversalStack.back()].count != 0)
+			{
+				return true;
+				break;//Exit condition met
+			}
+
 		}
 
 
-
-		//Pop out
-		validateIterator(quadTreeTraversalState, cache);
-		while (quadTreeTraversalState.toPopOutNext != 0)
-		{
-			--quadTreeTraversalState.toPopOutNext;
-			cache.pop_back();
-		}
-
-
-
-		//DO DFS 
-		NodeId nodeIdToProcess = doDFS(cache,quadTreeTraversalState.nextNodeId);
-
-
-		setNextState(quadTreeTraversalState, nodeIdToProcess);
-		validateIterator(quadTreeTraversalState, cache);
-		return !quadTreeTraversalState.transversalDone;
-
-
+		assert(false && "Dead Code excecuted");
+		return false;
 	}
 
 
+	void QuadTree::queryArea(const AABB2D& area, std::vector<PhysicsBodyID>& cache) const
+	{
 
+
+		//O(n)
+		for (const auto& node : m_nodes)
+		{
+			//If QueryArea even touches a node aabb2d get its elements
+			if (isAABB2DsIntersecting(area, node.aabb2d))
+			{
+				const size_t count = node.count;
+				if (count != 0)
+				{
+					const size_t startIndex = node.startIndex;
+
+					for (size_t i = startIndex; i < startIndex + count; ++i)
+					{
+						cache.push_back(m_elements[i]);
+					}
+
+				}
+			}
+
+		}
+	}
 
 
 
@@ -702,7 +706,7 @@ namespace imperfecta
 
 
 		assert(count <= m_elements.size() && "Validation failed : Nodes contain more number of elements in total than available");
-		
+
 
 	}
 
@@ -710,15 +714,6 @@ namespace imperfecta
 	const std::vector<Node>& QuadTree::getAllNodes() const
 	{
 		return m_nodes;
-	}
-
-	void QuadTree::validateIterator(const QuadTreeTraversalState& quadTreeTraversalState, const std::vector<PhysicsBodyID>& cache)
-	{
-		//This method is only for debugging
-
-		assert(quadTreeTraversalState.toPopOutNext <= cache.size() && "Cache is less than command to pop out");
-
-
 	}
 
 

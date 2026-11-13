@@ -29,13 +29,13 @@ namespace imperfecta
 		}
 
 
-		AABB2D aabb2d;
-		aabb2d.min = { -10000,-10000 };
-		aabb2d.max = { 10000,10000 };
+		AABB2D worldBox = m_physicsWorld->getWorldAABB2D();
 
-		m_quadTree.setRootAABB2D(aabb2d);
 
-		auto start = std::chrono::steady_clock::now();
+
+		m_quadTree.setRootAABB2D(worldBox);
+
+		//auto start = std::chrono::steady_clock::now();
 
 		m_quadTree.buildTree();
 
@@ -48,10 +48,9 @@ namespace imperfecta
 
 
 
-	bool SpatialSystem::getBodies(QuadTreeTraversalState& quadTreeTraversalState, std::vector<PhysicsBodyID>& cache)
+	bool SpatialSystem::getBodies(QuadTreeTraversalState& quadTreeTraversalState, std::vector<ContactPair>& cache)
 	{
-
-		return m_quadTree.collectViaDFS(quadTreeTraversalState, cache);
+		return m_quadTree.collectPairsViaDFS(quadTreeTraversalState, cache);
 	}
 
 
@@ -59,7 +58,6 @@ namespace imperfecta
 
 	void SpatialSystem::reset()
 	{
-
 		m_quadTree.reset();
 	}
 
