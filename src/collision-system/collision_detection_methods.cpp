@@ -1,6 +1,10 @@
 #include <collision-system/collision_detection_methods.h>
+#include <collision-system/gjk-epa-2d/gjk_2d.h>
+#include <collision-system/gjk-epa-2d/epa_2d.h>
+#include <debug-heplers/debug_rendering_helpers.h>
 
 
+#include <iostream>
 
 namespace imperfecta
 {
@@ -25,9 +29,9 @@ namespace imperfecta
 
 
 
-		if ((minA.x <= maxB.x)&&(minB.x <= maxA.x))
+		if ((minB.x <= maxA.x)&&(minA.x <= maxB.x))
 		{
-			if ((minA.y <= maxB.y) && (minB.y <= maxA.y))
+			if ((minB.y <= maxA.y) && (minA.y <= maxB.y))
 			{
 
 				const auto centreA = (minA + maxA) / 2.0f;
@@ -125,6 +129,34 @@ namespace imperfecta
 		contactManifold.contactPoints[0] = contactPoint;
 
 		return true;
+	}
+
+
+
+
+
+
+
+	bool isColliding(const OOBB2DShape& a, const OOBB2DShape& b, ContactManifold& contactManifold)
+	{
+
+		Simplex2D simplex2D;
+		if (GJK2D::testCollisionGJKAndGenerateSimplex(simplex2D, a.getSpan(), b.getSpan()))
+		{
+			EPA2D::EPAContactResult2D epaContactResult2D = EPA2D::compute(simplex2D, a.getSpan(), b.getSpan());
+			contactManifold.collisionNormal = glm::vec3(epaContactResult2D.normal,0.0f);
+			contactManifold.penetrationDepth = epaContactResult2D.penetrationDepth;
+			contactManifold.countOfContactPoints = 1;
+
+			contactManifold.contactPoints[0].localPointA = glm::vec3((a.getSpan()[1] - a.getSpan()[0]), 0.0f);
+			contactManifold.contactPoints[0].localPointB = glm::vec3((b.getSpan()[1] - b.getSpan()[0]), 0.0f);
+			
+			return true;
+	
+		}
+
+		return false;
+
 	}
 
 
