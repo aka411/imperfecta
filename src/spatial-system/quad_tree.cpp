@@ -552,7 +552,10 @@ namespace imperfecta
 				ContactPair contactPair;
 				contactPair.idA = m_elements[indexA];
 				contactPair.idB = m_elements[indexB];
-				//TODO : Need to add the aabb check 
+
+				//Dont insert pairs that dont intersect
+				if (!m_elementAABB2Ds[indexA].isIntersecting(m_elementAABB2Ds[indexB]))continue;
+
 				contactPairCache.push_back(contactPair);
 			}
 		}
@@ -580,7 +583,10 @@ namespace imperfecta
 						ContactPair contactPair;
 						contactPair.idA = m_elements[indexA];
 						contactPair.idB = m_elements[indexB];
-						//TODO : Need to add the aabb check 
+
+						//Dont insert pairs that dont intersect
+						if (!m_elementAABB2Ds[indexA].isIntersecting(m_elementAABB2Ds[indexB]))continue;
+
 						contactPairCache.push_back(contactPair);
 					}
 

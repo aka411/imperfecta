@@ -96,6 +96,7 @@ namespace imperfecta
 				contactManifold.physicsBodyIDB = idB;
 
 				//BroadPhase
+				//This might be redundant, need to confirm later
 				if (!bodyA.getWorldAABB2D().isIntersecting(bodyB.getWorldAABB2D()))
 				{
 					continue;
