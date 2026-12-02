@@ -2,7 +2,7 @@
 #include <vector>
 #include <collision-system/conatct_manifold.h>
 #include <physics_world.h>
-
+#include <spatial-system/quad_tree_traversal_state.h>
 
 
 
@@ -27,8 +27,7 @@ namespace imperfecta
 		CollisionSystem();
 
 		static void initializeCollisionDispatchTable();
-		static void detectCollision(const PhysicsWorld& physicsWorld, PhysicsBodyID* bodyIds, const size_t numOfBodies, std::vector<ContactManifold>& contactManifoldCache);
-
+		static void detectCollision(const PhysicsWorld& physicsWorld, ContactPair* contactPairs, const size_t numOfBodies, std::vector<ContactManifold>& contactManifoldCache);
 
 
 	};

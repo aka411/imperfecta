@@ -31,11 +31,11 @@ namespace imperfecta
 
 		// COM
 		glm::vec3 position{ 0.0f,0.0f,0.0f };
-		glm::quat orientation;
+		glm::quat orientation = glm::identity<glm::quat >();
 
 
-		glm::vec3    linearVelocity = { 0.0f,0.0f,0.0f };
-		glm::vec3    angularVelocity = { 0.0f,0.0f,0.0f };
+		glm::vec3 linearVelocity = { 0.0f,0.0f,0.0f };
+		glm::vec3 angularVelocity = { 0.0f,0.0f,0.0f };
 
 
 		glm::vec3 linearAcceleration = { 0.0f,0.0f,0.0f };
@@ -55,8 +55,8 @@ namespace imperfecta
 		float      inverseMass = 1.0f;	// 1 kg^-1
 
 
-		glm::mat3 inverseInertiaTensorLocal{ 1.0f };	//local coordinate system
-		glm::mat3 inverseInertiaTensorWorld{ 1.0f };	//orientation * inverseInertiaTensorLocal -> inverseInertiaTensorWorld(per system run)
+		glm::mat3 inverseInertiaTensorLocal = glm::identity<glm::mat3>();	//local coordinate system
+		glm::mat3 inverseInertiaTensorWorld = glm::identity<glm::mat3>();	//orientation * inverseInertiaTensorLocal -> inverseInertiaTensorWorld(per system run)
 
 
 
@@ -75,6 +75,8 @@ namespace imperfecta
 	private:
 
 
+		//BroadPhase Bounds
+		AABB2D m_aabb2d;
 
 		//Narrow phase
 		std::unique_ptr<Shape> m_shape;
@@ -89,9 +91,9 @@ namespace imperfecta
 
 
 	public:
-		//BroadPhase Bounds
-		AABB2D m_aabb2d;
-		glm::vec3 m_offset;
+
+		glm::vec3 m_offset{0.0f,0.0f,0.0f};
+
 		BodyCreationSettings(std::unique_ptr<Shape>&& shape, const AABB2D& aabb2d)
 			:
 			m_shape(std::move(shape)),
@@ -104,6 +106,12 @@ namespace imperfecta
 		{
 			return std::move(m_shape);
 		}
+
+		AABB2D getAABB2D() const
+		{
+			return m_aabb2d;
+		}
+
 
 	};
 

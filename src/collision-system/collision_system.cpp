@@ -43,7 +43,7 @@ namespace imperfecta
 
 
 		registerCollisionFunction<AABB2DShape, AABB2DShape, isColliding>(ShapeType::AABB2D, ShapeType::AABB2D);
-	
+		registerCollisionFunction<OOBB2DShape, OOBB2DShape, isColliding>(ShapeType::OOBB2D, ShapeType::OOBB2D);
 
 	}
 
@@ -65,28 +65,25 @@ namespace imperfecta
 		const uint8_t shapeIndexA = static_cast<uint8_t>(shapeA.getShapeType());
 		const uint8_t shapeIndexB = static_cast<uint8_t>(shapeB.getShapeType());
 
+		assert(g_COLLISION_DISPATCH_TABLE[shapeIndexA][shapeIndexB] != nullptr);
 		return g_COLLISION_DISPATCH_TABLE[shapeIndexA][shapeIndexB](static_cast<const void*>(&shapeA), static_cast<const void*>(&shapeB), contactManifold);
 
 	}
 
 
 
-	void CollisionSystem::detectCollision(const PhysicsWorld& physicsWorld, PhysicsBodyID* bodyIds, const size_t numOfBodies, std::vector<ContactManifold>& contactManifoldCache)
+	void CollisionSystem::detectCollision(const PhysicsWorld& physicsWorld, ContactPair* contactPairs, const size_t numOfBodies, std::vector<ContactManifold>& contactManifoldCache)
 	{
 
 
-		assert(bodyIds != nullptr);
-		const PhysicsBodyID* bodieIds = bodyIds;
+		assert(!(numOfBodies != 0 && contactPairs == nullptr));
 
-
-
-		for (uint64_t i = 0; i < numOfBodies; ++i)
+		for (size_t i = 0; i < numOfBodies; ++i)
 		{
 
-			for (uint64_t j = i+1; j < numOfBodies; ++j)
-			{
-				const PhysicsBodyID idA = bodieIds[i];
-				const PhysicsBodyID idB = bodieIds[j];
+		
+				const PhysicsBodyID idA = contactPairs[i].idA;
+				const PhysicsBodyID idB = contactPairs[i].idB;
 
 				const PhysicsBody& bodyA = physicsWorld.getPhysicsBody(idA);
 				const PhysicsBody& bodyB = physicsWorld.getPhysicsBody(idB);
@@ -98,6 +95,12 @@ namespace imperfecta
 				contactManifold.physicsBodyIDA = idA;
 				contactManifold.physicsBodyIDB = idB;
 
+				//BroadPhase
+				//This might be redundant, need to confirm later
+				if (!bodyA.getWorldAABB2D().isIntersecting(bodyB.getWorldAABB2D()))
+				{
+					continue;
+				}
 
 				// Narrow phase
 				if (detectCollision(bodyA.getShape(), bodyB.getShape(), contactManifold))
@@ -114,11 +117,7 @@ namespace imperfecta
 
 			}
 
-		}
 
-
-
-		
 	}
 
 

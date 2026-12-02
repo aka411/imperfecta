@@ -36,7 +36,7 @@ namespace imperfecta
 	void PhysicsEngine::resetAllScratchpads()
 	{
 		m_quadTreeTraversalState.reset();
-		m_broadPhaseQueryCache.clear();
+		m_broadPhaseQueryPairCache.clear();
 
 		m_contactManifoldCache.clear();
 
@@ -44,7 +44,7 @@ namespace imperfecta
 	}
 
 	//Helper methods
-	bool PhysicsEngine::getBroadPhase(QuadTreeTraversalState& quadTreeTraversalState, std::vector<PhysicsBodyID>& cache)
+	bool PhysicsEngine::getBroadPhase(QuadTreeTraversalState& quadTreeTraversalState, std::vector<ContactPair>& cache)
 	{
 		return m_spatialSystem.getBodies(quadTreeTraversalState, cache);
 	}
@@ -149,7 +149,7 @@ namespace imperfecta
 
 
 	
-		while (m_spatialSystem.getBodies(m_quadTreeTraversalState, m_broadPhaseQueryCache))
+		while (m_spatialSystem.getBodies(m_quadTreeTraversalState, m_broadPhaseQueryPairCache))
 		{
 
 
@@ -160,7 +160,7 @@ namespace imperfecta
 
 
 
-			CollisionSystem::detectCollision(m_physicsWorld, m_broadPhaseQueryCache.data(), m_broadPhaseQueryCache.size(), m_contactManifoldCache);
+			CollisionSystem::detectCollision(m_physicsWorld, m_broadPhaseQueryPairCache.data(), m_broadPhaseQueryPairCache.size(), m_contactManifoldCache);
 
 
 			createCollisionConstraints(m_physicsWorld, m_contactManifoldCache, m_jacobianRowCache,dt);

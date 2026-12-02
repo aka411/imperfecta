@@ -9,9 +9,9 @@ namespace imperfecta
 		m_physicalProperties(bodyCreationSettings.physicalProperties),
 		m_kinamaticProperties(bodyCreationSettings.kinamaticProperties),
 		m_shape(bodyCreationSettings.getShape()),
-		m_broadPhaseAABB(bodyCreationSettings.m_aabb2d)
+		m_broadPhaseAABB(bodyCreationSettings.getAABB2D())
 	{
-
+		update(m_kinamaticProperties.position, m_kinamaticProperties.orientation);
 	}
 
 
@@ -20,7 +20,7 @@ namespace imperfecta
 
 	AABB2D PhysicsBody::getWorldAABB2D() const
 	{
-		return m_broadPhaseAABB;
+		return m_broadPhaseAABB.getWorldSpaceAABB2D(m_kinamaticProperties.position);
 	}
 
 	Shape& PhysicsBody::getShape()
@@ -60,23 +60,24 @@ namespace imperfecta
 	
 	void PhysicsBody::update(const glm::vec3& position, const glm::quat orientation)
 	{
-		m_broadPhaseAABB.update(position);
+		//m_broadPhaseAABB.update(position);
 		m_kinamaticProperties.position = position;
 		m_kinamaticProperties.orientation = orientation;
+		m_shape->update(m_kinamaticProperties.position, m_kinamaticProperties.orientation);
 	}
 
 	void PhysicsBody::update(const glm::vec3& position)
 	{
 		m_kinamaticProperties.position = position;
-		m_broadPhaseAABB.update(m_kinamaticProperties.position);
-		m_shape->update(m_kinamaticProperties.position);
+		//m_broadPhaseAABB.update(m_kinamaticProperties.position);
+		m_shape->update(m_kinamaticProperties.position, m_kinamaticProperties.orientation);
 
 	}
 
 
 	void PhysicsBody::update()
 	{
-		update(m_kinamaticProperties.position);
+		update(m_kinamaticProperties.position, m_kinamaticProperties.orientation);
 	}
 
 }
